@@ -7,29 +7,39 @@ import { Mail, Phone, MapPin } from "lucide-react";
 
 const Contact = () => {
   return (
-    <div className="py-12">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <h1 className="text-3xl font-bold mb-8">Contact</h1>
+    <div className="py-12 bg-muted min-h-screen">
+      <div className="container mx-auto px-4 max-w-6xl">
+        {/* Banner image for Contact page */}
+        <div className="relative h-[220px] w-full mb-10 rounded-lg overflow-hidden">
+          <img
+            src="/banners/contact.jpg"
+            alt="Contact banner"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-primary/80 mix-blend-multiply" />
+          <div className="relative z-10 flex flex-col justify-center h-full px-8">
+            <h1 className="text-hero font-serif text-background drop-shadow-lg mb-2">Contact</h1>
+            <div className="text-section text-background font-semibold mb-1">Reach Out to Us</div>
+          </div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Info */}
           <div>
-            <h2 className="text-lg font-serif font-bold mb-4">Get in Touch</h2>
+            <h2 className="text-lg font-serif font-bold mb-4">Contact Details</h2>
             <div className="space-y-4 text-sm text-muted-foreground">
               <div className="flex items-start gap-3">
                 <MapPin size={16} className="mt-0.5 shrink-0" />
                 <p>
-                  Room No 203
-                  <br />
-                  Metallurgical and Materials Engineering
-                  <br />
-                  Indian Institute of Technology Kharagpur
-                  <br />
-                  West Bengal – 721302, India
+                  <span className="font-semibold">Chandra Sekhar Tiwary</span><br />
+                  Room no-203<br />
+                  Metallurgical and Materials Engineering<br />
+                  Indian Institute of Technology Kharagpur<br />
+                  Kharagpur, West Bengal – 721302, India
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <Mail size={16} className="shrink-0" />
+              <div className="flex items-start gap-3">
+                <Mail size={16} className="shrink-0 mt-0.5" />
                 <div>
                   <a href="mailto:chandra.tiwary@metal.iitkgp.ac.in" className="hover:text-foreground block">
                     chandra.tiwary@metal.iitkgp.ac.in
@@ -37,11 +47,14 @@ const Contact = () => {
                   <a href="mailto:cst.iisc@gmail.com" className="hover:text-foreground block">
                     cst.iisc@gmail.com
                   </a>
+                  <a href="mailto:cst311@gmail.com" className="hover:text-foreground block">
+                    cst311@gmail.com
+                  </a>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <Phone size={16} className="shrink-0" />
-                <p>03222-283272</p>
+                <p>03222-283327</p>
               </div>
             </div>
           </div>

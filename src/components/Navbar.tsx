@@ -8,6 +8,7 @@ const navLinks = [
   { label: "About", path: "/about" },
   { label: "Research", path: "/research" },
   { label: "Publications", path: "/publications" },
+  { label: "Collaboration", path: "/collaboration" },
   { label: "Team", path: "/team" },
   { label: "News", path: "/news" },
   { label: "Contact", path: "/contact" },

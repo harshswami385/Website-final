@@ -13,6 +13,7 @@ import Team from "./pages/Team";
 import News from "./pages/News";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Collaboration from "./pages/Collaboration";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
               <Route path="/publications" element={<Publications />} />
               <Route path="/team" element={<Team />} />
               <Route path="/news" element={<News />} />
+              <Route path="/collaboration" element={<Collaboration />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

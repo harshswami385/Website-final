@@ -6,44 +6,45 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 220 14% 10%;
+    /* Oxford-inspired palette */
+    --background: 45 14% 96%;           /* Off White (#F5F5F3) */
+    --foreground: 222 30% 12%;          /* Deep Oxford Blue text (#002147) */
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 14% 10%;
+    --card: 45 14% 96%;                 /* Off White */
+    --card-foreground: 222 30% 12%;     /* Deep Oxford Blue */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 14% 10%;
+    --popover: 45 14% 96%;              /* Off White */
+    --popover-foreground: 222 30% 12%;  /* Deep Oxford Blue */
 
-    --primary: 220 14% 10%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 222 100% 13%;            /* Deep Oxford Blue (#002147) */
+    --primary-foreground: 45 14% 96%;   /* Off White */
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 14% 10%;
+    --secondary: 213 21% 20%;           /* Slate Gray (#2E3A46) */
+    --secondary-foreground: 45 14% 96%; /* Off White */
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 43%;
+    --muted: 40 10% 92%;                /* Light Stone (#ECEBE8) */
+    --muted-foreground: 213 21% 20%;    /* Slate Gray */
 
-    --accent: 220 14% 96%;
-    --accent-foreground: 220 14% 10%;
+    --accent: 350 57% 29%;              /* Subtle Burgundy (#7A1F2B) */
+    --accent-foreground: 45 14% 96%;    /* Off White */
 
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 45 14% 96%;
 
-    --border: 220 13% 87%;
-    --input: 220 13% 87%;
-    --ring: 220 14% 10%;
+    --border: 213 21% 80%;              /* Muted Slate border */
+    --input: 213 21% 80%;
+    --ring: 222 100% 13%;               /* Oxford Blue */
 
     --radius: 0.375rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 220 9% 43%;
-    --sidebar-primary: 220 14% 10%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 220 14% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 220 14% 10%;
+    --sidebar-background: 40 10% 92%;   /* Light Stone */
+    --sidebar-foreground: 213 21% 20%;  /* Slate Gray */
+    --sidebar-primary: 222 100% 13%;    /* Oxford Blue */
+    --sidebar-primary-foreground: 45 14% 96%; /* Off White */
+    --sidebar-accent: 350 57% 29%;      /* Subtle Burgundy */
+    --sidebar-accent-foreground: 45 14% 96%;
+    --sidebar-border: 213 21% 80%;
+    --sidebar-ring: 222 100% 13%;
   }
 }
 

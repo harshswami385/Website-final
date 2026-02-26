@@ -9,10 +9,20 @@ export default {
       center: true,
       padding: "2rem",
       screens: {
-        "2xl": "1400px",
+        "2xl": "1200px",
       },
+      maxWidth: "72rem", // max-w-6xl
     },
     extend: {
+            fontFamily: {
+              serif: ["'Source Serif 4'", "serif"],
+              sans: ["'Source Sans 3'", "Inter", "sans-serif"],
+            },
+            fontSize: {
+              'hero': ['2.75rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '700' }],
+              'section': ['2rem', { lineHeight: '1.15', fontWeight: '600' }],
+              'subtitle': ['1.25rem', { lineHeight: '1.4', fontWeight: '500', fontStyle: 'italic' }],
+            },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
