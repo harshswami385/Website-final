@@ -1,5 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ResearchArea } from "@/data/research";
+
+interface ResearchArea {
+  id: string;
+  title: string;
+  summary: string;
+  description: string;
+}
 
 interface ResearchCardProps {
   area: ResearchArea;

@@ -5,12 +5,10 @@ import { Separator } from "@/components/ui/separator";
 
 const navLinks = [
   { label: "Home", path: "/" },
-  { label: "About", path: "/about" },
+  { label: "Team", path: "/team" },
   { label: "Research", path: "/research" },
   { label: "Publications", path: "/publications" },
   { label: "Collaboration", path: "/collaboration" },
-  { label: "Team", path: "/team" },
-  { label: "News", path: "/news" },
   { label: "Contact", path: "/contact" },
 ];
 
@@ -27,19 +25,20 @@ const Navbar = () => {
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              className={`px-3 py-2 text-sm font-medium transition-colors hover:text-foreground border-b-2 ${
-                location.pathname === link.path
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = location.pathname === link.path;
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`px-3 py-2 text-sm font-medium transition-colors hover:text-foreground border-b-2 ${
+                  isActive ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Mobile toggle */}
@@ -56,22 +55,21 @@ const Navbar = () => {
       {mobileOpen && (
         <div className="md:hidden border-t bg-background">
           <nav className="flex flex-col px-4 py-2">
-            {navLinks.map((link, i) => (
-              <div key={link.path}>
-                <Link
-                  to={link.path}
-                  onClick={() => setMobileOpen(false)}
-                  className={`block py-2.5 text-sm font-medium ${
-                    location.pathname === link.path
-                      ? "text-foreground"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-                {i < navLinks.length - 1 && <Separator />}
-              </div>
-            ))}
+            {navLinks.map((link, i) => {
+              const isActive = location.pathname === link.path;
+              return (
+                <div key={link.path}>
+                  <Link
+                    to={link.path}
+                    onClick={() => setMobileOpen(false)}
+                    className={`block py-2.5 text-sm font-medium ${isActive ? "text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {link.label}
+                  </Link>
+                  {i < navLinks.length - 1 && <Separator />}
+                </div>
+              );
+            })}
           </nav>
         </div>
       )}

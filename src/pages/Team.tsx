@@ -1,12 +1,116 @@
-import { Separator } from "@/components/ui/separator";
-import { principalInvestigator, postdocs, phdStudents } from "@/data/team";
-import TeamCard from "@/components/TeamCard";
+import { useEffect, useMemo, useState } from "react";
+import { fetchAdminJson } from "@/lib/adminApi";
+import ContentLoader from "@/components/ContentLoader";
+
+interface TeamMember {
+  id: string;
+  name: string;
+  role?: string;
+  position?: string;
+  institution?: string;
+  qualifications?: string;
+  previous_positions?: Array<{
+    position?: string;
+    institution?: string;
+    timings?: string;
+  }>;
+  research_area?: string;
+  email?: string;
+  emails?: string[];
+  hometown?: string;
+  awards?: string;
+  bio?: string;
+  image_url?: string;
+  scholar_link?: string;
+  researchgate_link?: string;
+  profile_link?: string;
+}
+
+interface PublicTeamResponse {
+  professor: TeamMember | null;
+  members: TeamMember[];
+}
+
+const fallbackProfessor: TeamMember = {
+  id: "professor",
+  name: "Prof. Chandra Sekhar Tiwary",
+  position: "Assistant Professor (Aug 2018 - Present)",
+  institution: "Indian Institute of Technology, Kharagpur",
+  email: "chandra.tiwary@metal.iitkgp.ac.in",
+  image_url: "/banners/img9.jpg",
+};
+
+const roleLabel = (role: string) =>
+  role
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (m) => m.toUpperCase());
 
 const Team = () => {
+  const [professor, setProfessor] = useState<TeamMember>(fallbackProfessor);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchAdminJson<PublicTeamResponse>("/api/public/team");
+        if (!data) return;
+
+        if (data.professor) setProfessor((prev) => ({ ...prev, ...data.professor }));
+        if (Array.isArray(data.members)) setMembers(data.members);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void load();
+  }, []);
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, TeamMember[]>();
+    members.forEach((member) => {
+      const key = member.role || "member";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)?.push(member);
+    });
+    return Array.from(map.entries());
+  }, [members]);
+
+  const professorEmails = useMemo(() => {
+    const list = [professor.email, ...(Array.isArray(professor.emails) ? professor.emails : [])]
+      .map((item) => String(item || "").trim())
+      .filter(Boolean);
+    return Array.from(new Set(list));
+  }, [professor.email, professor.emails]);
+
+  const professorPreviousPositions = useMemo(() => {
+    if (!Array.isArray(professor.previous_positions)) return [];
+    return professor.previous_positions
+      .map((entry) => [entry.position, entry.institution, entry.timings].filter(Boolean).join(", "))
+      .filter(Boolean);
+  }, [professor.previous_positions]);
+
+  const professorQualifications = useMemo(() => {
+    return String(professor.qualifications || "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }, [professor.qualifications]);
+
+  if (loading) {
+    return (
+      <div className="py-12 bg-muted min-h-screen">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <ContentLoader message="Loading team details..." minHeightClass="min-h-[70vh]" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="py-12 bg-muted">
+    <div className="py-12 bg-muted min-h-screen">
       <div className="container mx-auto px-4 max-w-6xl">
-        {/* Banner image for Team page */}
         <div className="relative h-[220px] w-full mb-10 rounded-lg overflow-hidden">
           <img
             src="/banners/img7.jpg"
@@ -16,174 +120,115 @@ const Team = () => {
           <div className="absolute inset-0 bg-primary/80 mix-blend-multiply" />
           <div className="relative z-10 flex flex-col justify-center h-full px-8">
             <h1 className="text-hero font-serif text-background drop-shadow-lg mb-2">Team</h1>
-            <div className="text-section text-background font-semibold mb-1">Academic Excellence & Collaboration</div>
+            <div className="text-section text-background font-semibold mb-1">Academic Excellence and Collaboration</div>
           </div>
         </div>
 
-        {/* Principal Investigator Hero Card */}
-        <section className="flex flex-col md:flex-row items-center gap-8 bg-[#F5F7FA] rounded-2xl border border-[#e5e7eb] shadow-lg p-8 mb-8" style={{boxShadow:'0 4px 32px #0B1F3A0a'}}>
+        <section className="flex flex-col md:flex-row items-center gap-8 bg-[#F5F7FA] rounded-2xl border border-[#e5e7eb] shadow-lg p-8 mb-10">
           <div className="md:w-1/3 w-full flex justify-center items-center">
-            <img src="/banners/img9.jpg" alt="Prof. Chandra Sekhar Tiwary" className="rounded-xl shadow-md object-cover w-48 h-56 md:w-56 md:h-64 border-4 border-[#fff]" loading="lazy" />
+            <img
+              src={professor.image_url || "/banners/img9.jpg"}
+              alt={professor.name}
+              className="rounded-xl shadow-md object-cover w-48 h-56 md:w-56 md:h-64 border-4 border-[#fff]"
+              loading="lazy"
+            />
           </div>
           <div className="md:w-2/3 w-full flex flex-col gap-2">
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#0B1F3A] mb-2">Prof. Chandra Sekhar Tiwary</h2>
-            <div className="text-lg font-sans text-[#8C1515] font-semibold mb-1">Assistant Professor (Aug 2018 – Present)</div>
-            <div className="text-base font-sans text-[#222] mb-2">Indian Institute of Technology, Kharagpur</div>
-            <div className="text-sm font-sans text-[#222] mb-2">
-              <b>Previous Positions:</b><br/>
-              Assistant Professor, IIT Gandhinagar (Dec 2017–Aug 2018)<br/>
-              Research Scientist, Rice University, USA (2014–2017)<br/>
-              Research Associate, IISc Bangalore (2014)<br/>
-              <b>PhD</b> – IISc Bangalore (2009–2014)<br/>
-              <b>B.Tech</b> – NIT Durgapur (2004–2008)
-            </div>
-            <div className="flex flex-col gap-1 mb-2">
-              <span className="text-sm font-sans text-[#0B1F3A] font-semibold">Email:</span>
-              <a href="mailto:chandra.tiwary@metal.iitkgp.ac.in" className="text-[#8C1515] hover:underline">chandra.tiwary@metal.iitkgp.ac.in</a>
-              <a href="mailto:cst311@gmail.com" className="text-[#8C1515] hover:underline">cst311@gmail.com</a>
-              <a href="mailto:cst.iisc@gmail.com" className="text-[#8C1515] hover:underline">cst.iisc@gmail.com</a>
-            </div>
-            <div className="text-sm font-sans text-[#222] mb-2"><b>Hometown:</b> Kharagpur, West Bengal, India</div>
-            <div className="flex gap-4 mt-2">
-              <a href="https://scholar.google.com/citations?user=EXAMPLE" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg bg-[#0B1F3A] text-white font-semibold shadow hover:bg-[#8C1515] transition">Google Scholar</a>
-              <a href="https://www.researchgate.net/profile/Chandra-Sekhar-Tiwary" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg bg-[#0B1F3A] text-white font-semibold shadow hover:bg-[#8C1515] transition">ResearchGate</a>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#0B1F3A] mb-2">{professor.name}</h2>
+            {professor.position && (
+              <div className="text-lg font-sans text-[#8C1515] font-semibold mb-1">{professor.position}</div>
+            )}
+            {professor.institution && <div className="text-base font-sans text-[#222] mb-2">{professor.institution}</div>}
+            {professor.research_area && <div className="text-sm font-sans text-[#222] mb-2">{professor.research_area}</div>}
+            {(professorPreviousPositions.length > 0 || professorQualifications.length > 0) && (
+              <div className="text-sm font-sans text-[#222] mb-2">
+                {professorPreviousPositions.length > 0 && (
+                  <>
+                    <b>Previous Positions:</b>
+                    <div className="mt-1">
+                      {professorPreviousPositions.map((entry, index) => (
+                        <div key={`pp-${index}`}>{entry}</div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {professorQualifications.length > 0 && (
+                  <div>
+                    {professorQualifications.map((entry, index) => (
+                      <div key={`q-${index}`}>{entry}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {professor.bio && <div className="text-sm font-sans text-[#222] mb-2 whitespace-pre-line">{professor.bio}</div>}
+            {professorEmails.length > 0 && (
+              <div className="flex flex-col gap-1 mb-1">
+                <span className="text-sm font-sans text-[#0B1F3A] font-semibold">Email:</span>
+                {professorEmails.map((email) => (
+                  <a key={email} href={`mailto:${email}`} className="text-[#8C1515] hover:underline text-sm">
+                    {email}
+                  </a>
+                ))}
+              </div>
+            )}
+            {professor.hometown && <div className="text-sm font-sans text-[#222] mb-2"><b>Hometown:</b> {professor.hometown}</div>}
+            {professor.awards && <div className="text-sm font-sans text-[#222] mb-2 whitespace-pre-line"><b>Awards/Highlights:</b> {professor.awards}</div>}
+            <div className="flex gap-4 mt-2 flex-wrap">
+              {professor.scholar_link && (
+                <a href={professor.scholar_link} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg bg-[#0B1F3A] text-white font-semibold shadow hover:bg-[#8C1515] transition">
+                  Google Scholar
+                </a>
+              )}
+              {professor.researchgate_link && (
+                <a href={professor.researchgate_link} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg bg-[#0B1F3A] text-white font-semibold shadow hover:bg-[#8C1515] transition">
+                  ResearchGate
+                </a>
+              )}
+              {professor.profile_link && (
+                <a href={professor.profile_link} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg border border-[#0B1F3A] text-[#0B1F3A] font-semibold hover:bg-[#0B1F3A] hover:text-white transition">
+                  Profile Link
+                </a>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Team Statistics Section */}
-        <section className="flex flex-wrap justify-center gap-6 mb-12">
-          {[
-            { label: 'Post-Doc Researchers', value: 5 },
-            { label: 'PhD Researchers', value: 20 },
-            { label: 'Project Fellows', value: 2 },
-            { label: 'M.Tech Students', value: 1 },
-            { label: 'Dual Degree', value: 1 },
-          ].map((stat, idx) => (
-            <div key={stat.label} className="flex flex-col items-center bg-[#fff] rounded-xl shadow-md px-6 py-4 min-w-[140px] border border-[#e5e7eb]" style={{transition:'box-shadow 0.2s', boxShadow:'0 2px 12px #0B1F3A0a'}}>
-              <span className="text-3xl font-serif font-bold text-[#0B1F3A]">{stat.value}</span>
-              <span className="text-sm font-sans text-[#222] mt-1 text-center">{stat.label}</span>
+        {grouped.map(([role, entries]) => (
+          <section key={role} className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-serif font-bold mb-6 text-[#8C1515]">{roleLabel(role)}</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              {entries.map((member) => (
+                <div key={member.id} className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-4">
+                  <div className="w-28 h-36 rounded-xl border-2 border-[#F5F7FA] overflow-hidden flex items-center justify-center bg-slate-50 flex-shrink-0">
+                    {member.image_url ? (
+                      <img src={member.image_url} alt={member.name} className="w-full h-full object-cover" loading="lazy" />
+                    ) : (
+                      <span className="text-xs text-slate-500 px-2 text-center">No image</span>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1 flex-1">
+                    <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">{member.name}</h3>
+                    {member.position && <div className="text-sm text-[#222]">{member.position}</div>}
+                    {member.qualifications && <div className="text-sm text-[#222]">{member.qualifications}</div>}
+                    {member.research_area && <div className="text-sm text-[#222]">Research Area: {member.research_area}</div>}
+                    {member.email && <div className="text-sm text-[#222]">Email: {member.email}</div>}
+                    {Array.isArray(member.emails) && member.emails.filter(Boolean).length > 0 && (
+                      <div className="text-sm text-[#222]">Email: {member.emails.filter(Boolean).join(", ")}</div>
+                    )}
+                    {member.hometown && <div className="text-sm text-[#222]">Hometown: {member.hometown}</div>}
+                    {member.profile_link && (
+                      <a href={member.profile_link} target="_blank" rel="noopener noreferrer" className="text-sm text-[#8C1515] hover:underline">
+                        View Profile
+                      </a>
+                    )}
+                    {member.bio && <div className="text-sm text-[#222] whitespace-pre-line mt-1">{member.bio}</div>}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </section>
-
-        {/* Post-Doctoral Researchers Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl md:text-3xl font-serif font-bold mb-6 text-[#8C1515]">Post-Doctoral Researchers</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Dr. Sreeram P R */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img25.jpg" alt="Dr. Sreeram P R" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Dr. Sreeram P R</h3>
-                <div className="text-sm font-sans text-[#222]">Ph.D. (IIT Madras)<br/>Research Area: 2D Materials, Thermoelectrics</div>
-                <div className="text-sm font-sans text-[#222]">Email: sreerampr@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Kerala, India</div>
-                <details className="mt-2 cursor-pointer">
-                  <summary className="text-[#8C1515] font-semibold hover:underline">View Full Profile</summary>
-                  <div className="mt-2 text-xs text-[#444]">Ph.D. (IIT Madras), M.Tech (NIT Calicut), B.Tech (CUSAT)</div>
-                </details>
-              </div>
-            </div>
-            {/* Dr. Himanshu Singh */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img39.jpg" alt="Dr. Himanshu Singh" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Dr. Himanshu Singh</h3>
-                <div className="text-sm font-sans text-[#222]">Ph.D. (IIT Kanpur)<br/>Research Area: Additive Manufacturing</div>
-                <div className="text-sm font-sans text-[#222]">Email: himanshu.singh@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Uttar Pradesh, India</div>
-                <details className="mt-2 cursor-pointer">
-                  <summary className="text-[#8C1515] font-semibold hover:underline">View Full Profile</summary>
-                  <div className="mt-2 text-xs text-[#444]">Ph.D. (IIT Kanpur), M.Tech (IIT Kanpur), B.Tech (AKTU)</div>
-                </details>
-              </div>
-            </div>
-            {/* Dr. Hema Bora */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img55.jpg" alt="Dr. Hema Bora" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Dr. Hema Bora</h3>
-                <div className="text-sm font-sans text-[#222]">Ph.D. (IIT Guwahati)<br/>Research Area: Biological Characterization</div>
-                <div className="text-sm font-sans text-[#222]">Email: hemabora@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Assam, India</div>
-                <details className="mt-2 cursor-pointer">
-                  <summary className="text-[#8C1515] font-semibold hover:underline">View Full Profile</summary>
-                  <div className="mt-2 text-xs text-[#444]">Ph.D. (IIT Guwahati), M.Sc (Gauhati University), B.Sc (Dibrugarh University)</div>
-                </details>
-              </div>
-            </div>
-            {/* Dr. Antony Joseph */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img144.jpg" alt="Dr. Antony Joseph" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Dr. Antony Joseph</h3>
-                <div className="text-sm font-sans text-[#222]">Ph.D. (IIT Bombay)<br/>Research Area: Corrosion & 3D Printing</div>
-                <div className="text-sm font-sans text-[#222]">Email: antonyjoseph@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Kerala, India</div>
-                <details className="mt-2 cursor-pointer">
-                  <summary className="text-[#8C1515] font-semibold hover:underline">View Full Profile</summary>
-                  <div className="mt-2 text-xs text-[#444]">Ph.D. (IIT Bombay), M.Tech (CUSAT), B.Tech (CUSAT)</div>
-                </details>
-              </div>
-            </div>
-            {/* Dr. Nirmal Kumar Katiyar */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img57.jpg" alt="Dr. Nirmal Kumar Katiyar" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Dr. Nirmal Kumar Katiyar</h3>
-                <div className="text-sm font-sans text-[#222]">Ph.D. (IIT Kharagpur)<br/>Research Area: High Entropy Alloys</div>
-                <div className="text-sm font-sans text-[#222]">Email: nirmalkatiyar@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Uttar Pradesh, India</div>
-                <details className="mt-2 cursor-pointer">
-                  <summary className="text-[#8C1515] font-semibold hover:underline">View Full Profile</summary>
-                  <div className="mt-2 text-xs text-[#444]">Ph.D. (IIT Kharagpur), M.Tech (IIT BHU), B.Tech (AKTU)</div>
-                </details>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* PhD Researchers Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl md:text-3xl font-serif font-bold mb-6 text-[#8C1515]">PhD Researchers</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Arpan Ghosh */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img39.jpg" alt="Arpan Ghosh" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Arpan Ghosh</h3>
-                <div className="text-sm font-sans text-[#222]">B. Tech (Aug 2018- May 2022) : Department of Metallurgical and Materials Engineering, National Institute of Technology Durgapur</div>
-                <div className="text-sm font-sans text-[#222]">Research Area: 3D printed batteries and devices</div>
-                <div className="text-sm font-sans text-[#222]">Email: arpanmett18@gmail.com, ag22mt@kgpian.iitkgp.ac.in</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Varanasi, Uttar Pradesh, India</div>
-              </div>
-            </div>
-            {/* M Sanjay */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img104.jpg" alt="M Sanjay" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">M Sanjay</h3>
-                <div className="text-sm font-sans text-[#222]">B. Tech. (Jul 2014-Jul 2017) : Mechanical Engineering</div>
-                <div className="text-sm font-sans text-[#222]">Research Area: High Entropy Alloy</div>
-                <div className="text-sm font-sans text-[#222]">Email: sanjay.mmmab@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: Kharagpur, West Bengal, India</div>
-              </div>
-            </div>
-            {/* Moumita Samanta */}
-            <div className="flex bg-[#fff] rounded-2xl shadow-md border border-[#e5e7eb] p-6 gap-6 hover:shadow-lg transition group">
-              <img src="/banners/img57.jpg" alt="Moumita Samanta" className="w-32 h-40 object-cover rounded-xl border-2 border-[#F5F7FA]" loading="lazy" />
-              <div className="flex flex-col gap-1 flex-1">
-                <h3 className="text-xl font-serif font-bold text-[#0B1F3A]">Moumita Samanta</h3>
-                <div className="text-sm font-sans text-[#222]">M. Sc. (Aug 2016-Aug 2018) : Chemistry (Inorganic specialization)<br/>B. Sc. (Aug 2012-Aug 2016) : Chemistry<br/>Research Experience (Aug 2018-Jan 2023) : As a JRF in a project on Self healing metallopolymer from IIT Kharagpur</div>
-                <div className="text-sm font-sans text-[#222]">Research Area: Green conversion of mining & agricultural waste into graphene based anticorrosive material</div>
-                <div className="text-sm font-sans text-[#222]">Email: msamanta577@gmail.com</div>
-                <div className="text-sm font-sans text-[#222]">Hometown: East Medinipur, West Bengal, India</div>
-              </div>
-            </div>
-            {/* Add more PhD/project fellows here, each with a unique random img*.jpg and all academic details as provided */}
-          </div>
-        </section>
+          </section>
+        ))}
       </div>
     </div>
   );
